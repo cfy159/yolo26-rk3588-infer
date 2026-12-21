@@ -1,0 +1,60 @@
+147:    def forward(self, x, *args, **kwargs):
+148-        """Perform forward pass of the model for either training or inference.
+149-
+150-        If x is a dict, calculates and returns the loss for training. Otherwise, returns predictions for inference.
+151-
+152-        Args:
+153-            x (torch.Tensor | dict): Input tensor for inference, or dict with image tensor and labels for training.
+154-            *args (Any): Variable length argument list.
+155-            **kwargs (Any): Arbitrary keyword arguments.
+156-
+157-        Returns:
+158-            (Any): Loss tuple from `loss()` if x is a dict (training), or network predictions from `predict()`
+159-                (inference).
+160-        """
+161-        if isinstance(x, dict):  # for cases of training and validating while training.
+162-            return self.loss(x, *args, **kwargs)
+163-        return self.predict(x, *args, **kwargs)
+164-
+165-    def predict(self, x, profile=False, augment=False, embed=None):
+166-        """Perform a forward pass through the network.
+167-
+168-        Args:
+169-            x (torch.Tensor): The input tensor to the model.
+170-            profile (bool): Print the computation time of each layer if True.
+171-            augment (bool): Augment image during prediction.
+172-            embed (list, optional): A list of layer indices to return embeddings from.
+173-
+174-        Returns:
+175-            (torch.Tensor | tuple[torch.Tensor, ...]): The last output of the model, or per-image embedding vectors if
+176-                `embed` is given.
+177-        """
+--
+1609:    def forward(self, x, augment=False, profile=False):
+1610-        """Run ensemble forward pass and concatenate predictions from all models.
+1611-
+1612-        Args:
+1613-            x (torch.Tensor): Input tensor.
+1614-            augment (bool): Whether to augment the input.
+1615-            profile (bool): Whether to profile the model.
+1616-
+1617-        Returns:
+1618-            y (torch.Tensor): Predictions from all models concatenated along the anchor dimension.
+1619-            train_out (None): Always None for ensemble inference.
+1620-        """
+1621-        y = [module(x, augment=augment, profile=profile)[0] for module in self]
+1622-        # y = torch.stack(y).max(0)[0]  # max ensemble
+1623-        # y = torch.stack(y).mean(0)  # mean ensemble
+1624-        y = torch.cat(y, 2)  # nms ensemble, y shape(B, C, HW*num_models)
+1625-        return y, None  # inference, train output
+1626-
+1627-
+1628-# Functions ------------------------------------------------------------------------------------------------------------
+1629-
+1630-
+1631-_temporary_modules_lock = threading.RLock()
+1632-
+1633-
+1634-@contextlib.contextmanager
+1635-def temporary_modules(modules=None, attributes=None):
+1636-    """Context manager for temporarily adding or modifying modules in Python's module cache (`sys.modules`).

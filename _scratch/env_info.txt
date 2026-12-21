@@ -1,0 +1,88 @@
+=== env dir ===
+2to3
+2to3-3.8
+backend-test-tools
+c_rehash
+captoinfo
+=== python version ===
+Python 3.8.0
+=== pip list (key pkgs) ===
+numpy                        1.24.4
+onnx                         1.14.1
+onnxoptimizer                0.2.7
+onnxruntime                  1.16.0
+onnxslim                     0.1.99
+opencv-python                4.11.0.86
+protobuf                     3.20.3
+psutil                       7.0.0
+rknn-toolkit2                2.0.0b0+9bab5682
+ruamel.yaml                  0.18.10
+ruamel.yaml.clib             0.2.8
+torch                        2.1.0
+torchvision                  0.19.1
+ultralytics                  8.4.210
+ultralytics-thop             2.2.5
+=== yolo11_convert_new/convert.py ===
+from rknn.api import RKNN
+
+
+ONNX_MODEL = 'best.onnx'
+RKNN_MODEL = 'best.rknn'
+DATASET = 'datasets.txt'
+
+QUANTIZE_ON = False 
+
+
+if __name__ == '__main__':
+    print('This is main ...')
+
+    # Create RKNN object
+    rknn = RKNN(verbose=False)
+
+    # pre-process config
+    print('--> Config model')
+    rknn.config(
+        mean_values=[[127.5, 127.5, 127.5]], 
+        std_values=[[127.5, 127.5, 127.5]], 
+        quantized_algorithm='normal', 
+        quantized_method='channel', 
+        target_platform='rk3588')
+    print('done')
+
+    # Load ONNX model
+    print('--> Loading model')
+    ret = rknn.load_onnx(model=ONNX_MODEL, outputs=['output0'])
+    if ret != 0:
+        print('Load model failed!')
+        exit(ret)
+    print('done')
+
+    # Build model
+    print('--> Building model')
+    ret = rknn.build(do_quantization=QUANTIZE_ON, dataset=DATASET, rknn_batch_size=1)
+    if ret != 0:
+        print('Build model failed!')
+        exit(ret)
+    print('done')
+
+    # Export RKNN model
+    print('--> Export rknn model')
+    ret = rknn.export_rknn(RKNN_MODEL)
+    if ret != 0:
+        print('Export rknn model failed!')
+        exit(ret)
+    print('done')
+
+=== datasets.txt head ===
+datas/img_7.jpg
+datas/img_43.jpg
+datas/img_57.jpg
+datas/img_3.jpg
+datas/img_14.jpg
+=== datas dir ===
+img_1.jpg
+img_10.jpg
+img_12.jpg
+img_13.jpg
+img_14.jpg
+52

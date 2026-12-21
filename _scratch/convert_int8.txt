@@ -1,0 +1,20 @@
+step1: rknn config + load_onnx(剪枝模型)
+  config ret = 0 quantized_algorithm=kl_divergence
+  load_onnx ret = 0
+step2: build INT8 (do_quantization=True, dataset=301 张校准图) ...
+  build ret = 0 (298.9s)
+step3: export_rknn
+  export ret = 0 (0.1s)  -> /mnt/d/Users/XueLi_G/Desktop/C_work/rk3588_修改/yolo26/INT8_PRUNED/yolo26s_int8_rknn_model/yolo26s_int8-rk3588.rknn
+step4: metadata.yaml (复制 FP16 版, quantize 16->8)
+  -> /mnt/d/Users/XueLi_G/Desktop/C_work/rk3588_修改/yolo26/INT8_PRUNED/yolo26s_int8_rknn_model/metadata.yaml
+step5: init_runtime(模拟器) + 验证集端到端对比 (INT8 rknn vs 剪枝 ONNX)
+  init_runtime ret = 0
+  对比 70 张: output0 cosine mean=0.998690 min=0.998313
+  分类分数 corr mean=nan
+  检测数(conf0.25) mean: rknn=0.00 onnx=1.20; IoU>=0.5 匹配率=0/84=0.0%
+  检测数(conf0.05) mean: rknn=0.00 onnx=3.79
+  max分类分数 mean: rknn=0.0000 onnx=0.3477; rknn范围=[0.0000,0.0000]
+  分类分数恒定(塌缩)图数: 70/70
+  形状异常 0 张
+CONVERT_INT8: OK
+total 350.6s

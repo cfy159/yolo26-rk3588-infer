@@ -1,0 +1,110 @@
+{
+  "image": "/home/gx/yolo26_calibration/val/img_12_orig.jpg",
+  "mode": "sim",
+  "conf": 0.25,
+  "note_sim": "模拟器耗时=x86 主机 CPU, 非 NPU 性能",
+  "results": {
+    "onnx": {
+      "fps": 8.297383764147302,
+      "detections": 1,
+      "timings_ms": {
+        "preprocess_ms": {
+          "mean": 3.278,
+          "median": 2.758,
+          "min": 1.693,
+          "max": 14.38,
+          "p95": 5.965
+        },
+        "inference_ms": {
+          "mean": 115.576,
+          "median": 102.857,
+          "min": 79.24,
+          "max": 295.219,
+          "p95": 208.225
+        },
+        "postprocess_ms": {
+          "mean": 1.666,
+          "median": 1.334,
+          "min": 0.883,
+          "max": 5.988,
+          "p95": 3.412
+        },
+        "total_ms": {
+          "mean": 120.52,
+          "median": 106.639,
+          "min": 84.105,
+          "max": 303.803,
+          "p95": 216.626
+        }
+      }
+    },
+    "fp16": {
+      "fps": 1.4852724995468953,
+      "detections": 1,
+      "timings_ms": {
+        "preprocess_ms": {
+          "mean": 0.768,
+          "median": 0.671,
+          "min": 0.52,
+          "max": 1.718,
+          "p95": 1.514
+        },
+        "inference_ms": {
+          "mean": 670.89,
+          "median": 653.153,
+          "min": 602.573,
+          "max": 888.454,
+          "p95": 760.871
+        },
+        "postprocess_ms": {
+          "mean": 1.619,
+          "median": 1.718,
+          "min": 0.702,
+          "max": 4.245,
+          "p95": 3.01
+        },
+        "total_ms": {
+          "mean": 673.277,
+          "median": 655.391,
+          "min": 604.885,
+          "max": 891.875,
+          "p95": 765.08
+        }
+      }
+    },
+    "int8": {
+      "fps": 1.5829437425501944,
+      "detections": 0,
+      "timings_ms": {
+        "preprocess_ms": {
+          "mean": 0.736,
+          "median": 0.612,
+          "min": 0.444,
+          "max": 2.469,
+          "p95": 1.318
+        },
+        "inference_ms": {
+          "mean": 630.063,
+          "median": 616.169,
+          "min": 583.208,
+          "max": 726.744,
+          "p95": 705.166
+        },
+        "postprocess_ms": {
+          "mean": 0.935,
+          "median": 0.828,
+          "min": 0.577,
+          "max": 2.676,
+          "p95": 1.594
+        },
+        "total_ms": {
+          "mean": 631.734,
+          "median": 617.578,
+          "min": 584.535,
+          "max": 728.703,
+          "p95": 707.508
+        }
+      }
+    }
+  }
+}

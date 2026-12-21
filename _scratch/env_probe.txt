@@ -1,0 +1,46 @@
+=== GPU ===
+Thu Dec 17 16:23:38 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 610.57.01              KMD Version: 610.88        CUDA UMD Version: 13.3     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 3060        On  |   00000000:01:00.0  On |                  N/A |
+|  0%   50C    P8             25W /  170W |    1602MiB /  12288MiB |     23%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+=== 用户目录里与 yolo26/rknn 转换相关的脚本 ===
+/home/gx/yolo10_convert/convert.py
+/home/gx/yolo11_convert/convert.py
+/home/gx/yolo11_convert_new/convert.py
+/home/gx/shenyou/convert1/convert.py
+/home/gx/shenyou/convert3/convert.py
+/home/gx/shenyou/convert/convert11.py
+/home/gx/shenyou/convert/convert.py
+/home/gx/shenyou/convert2/convert.py
+/home/gx/shenyou/convert4/convert.py
+/home/gx/yolo26_prune
+/home/gx/yolo26_prune/yolo26s.pt
+/home/gx/yolo26_prune/yolo26s.onnx
+=== 可能的数据集目录 ===
+/home/gx/yolo10_convert/datas
+/home/gx/yolo11_convert/datas
+/home/gx/yolo11_convert_new/datas
+=== yolo11_convert_new/datas 图片概览 ===
+img_1.jpg
+img_10.jpg
+img_12.jpg
+img_13.jpg
+img_14.jpg
+img_15.jpg
+img_16.jpg
+img_17.jpg
+52
+=== rknn-toolkit2 版本细节 ===
+None
+Name: rknn-toolkit2
+Version: 2.0.0b0+9bab5682
+Summary: Rockchip Neural Network Toolkit2
+Home-page: UNKNOWN

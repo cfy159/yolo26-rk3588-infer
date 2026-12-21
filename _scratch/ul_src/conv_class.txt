@@ -1,0 +1,41 @@
+48:class Conv(nn.Module):
+49-    """Standard convolution module with batch normalization and activation.
+50-
+51-    Attributes:
+52-        conv (nn.Conv2d): Convolutional layer.
+53-        bn (nn.BatchNorm2d): Batch normalization layer.
+54-        act (nn.Module): Activation function layer.
+55-        default_act (nn.Module): Default activation function (SiLU).
+56-    """
+57-
+58-    default_act = nn.SiLU()  # default activation
+59-
+60-    def __init__(self, c1, c2, k=1, s=1, p=None, g=1, d=1, act=True):
+61-        """Initialize Conv layer with given parameters.
+62-
+63-        Args:
+64-            c1 (int): Number of input channels.
+65-            c2 (int): Number of output channels.
+66-            k (int): Kernel size.
+67-            s (int): Stride.
+68-            p (int, optional): Padding.
+69-            g (int): Groups.
+70-            d (int): Dilation.
+71-            act (bool | nn.Module): Activation function.
+72-        """
+73-        super().__init__()
+74-        self.conv = nn.Conv2d(c1, c2, k, s, autopad(k, p, d), groups=g, dilation=d, bias=False)
+75-        self.bn = nn.BatchNorm2d(c2)
+76-        self.act = self.default_act if act is True else act if isinstance(act, nn.Module) else nn.Identity()
+77-
+78-    def forward(self, x):
+79-        """Apply convolution, batch normalization and activation to input tensor.
+80-
+81-        Args:
+82-            x (torch.Tensor): Input tensor.
+83-
+84-        Returns:
+85-            (torch.Tensor): Output tensor.
+86-        """
+87-        return self.act(self.bn(self.conv(x)))
+88-

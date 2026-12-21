@@ -1,0 +1,14 @@
+=== cocodataset ===
+HTTP/1.1 200 OK
+x-amz-id-2: qoFLX3A4rdBDn4UnH/cEAe6UfYCqZQU26Y4ILltJRFqXZqXu82V4e//jzr/WqyzlRZ8+m+1y620=
+x-amz-request-id: 57GR62EDN7AXT5V8
+Server: AmazonS3
+=== github ===
+HTTP/2 200 
+date: Thu, 17 Dec 2026 08:25:41 GMT
+=== gitee ===
+HTTP/1.1 200 OK
+Server: ADAS/1.0.214
+=== hf-mirror ===
+HTTP/2 200 
+accept-ranges: bytes

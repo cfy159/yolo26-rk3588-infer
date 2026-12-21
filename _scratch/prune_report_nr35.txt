@@ -1,0 +1,10 @@
+剪枝后 ONNX 已存: /home/gx/yolo26_prune/yolo26s_pruned_nr35.onnx
+被剪层数: 57
+通道掩码 -> /home/gx/yolo26_prune/masks_nr35.json (339 个张量)
+no-refold 模式: 跳过 BN 重校准(剪枝模型=纯手术权重), 直接做检测级验证
+
+验证集 70 张: output0 cosine mean=0.989454 min=0.987163
+  每图最高分类分数 mean: 原模型=0.4043, 剪枝模型=0.0004
+  anchor 最高分类分数相关系数 mean=0.0572 min=0.0222
+  conf=0.25: 检测数 原 mean=1.01 剪枝 mean=0.00; IoU>=0.5 匹配率=0/71=0.0%
+  conf=0.1: 检测数 原 mean=2.60 剪枝 mean=0.00; IoU>=0.5 匹配率=0/182=0.0%

@@ -1,0 +1,9 @@
+bash: line 1: /bin/python: No such file or directory
+---pkgs---
+---yolo11_convert sample---
+best.onnx
+best.rknn
+convert.py
+datas
+datasets.txt
+read_to_txt.py

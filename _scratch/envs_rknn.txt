@@ -1,0 +1,24 @@
+### env=rknn2.0.0  python=Python 3.8.0
+  no rknn_toolkit2: No module named 'rknn_toolkit2'
+  rknn.api ok
+  torch 2.1.0+cu121 cuda True
+  onnx 1.14.1
+WARNING ⚠️ torchvision==0.19 is incompatible with torch==2.1.
+### env=rknntoolkit2  python=Python 3.8.20
+  no rknn_toolkit2: No module named 'rknn_toolkit2'
+  rknn.api ok
+  torch 2.4.1+cu121 cuda True
+  onnx 1.17.0
+Traceback (most recent call last):
+### env=rknn  python=Python 3.8.20
+  no rknn_toolkit2: No module named 'rknn_toolkit2'
+  rknn.api ok
+  torch 2.1.0+cu121 cuda True
+  onnx 1.14.1
+Traceback (most recent call last):
+### env=rknn1.6.0  python=Python 3.10.16
+  no rknn_toolkit2: No module named 'rknn_toolkit2'
+  rknn.api ok
+  torch 1.13.1+cu117 cuda True
+  onnx 1.14.1
+Traceback (most recent call last):

@@ -1,0 +1,8 @@
+=== val2017.zip headers ===
+HTTP/1.1 200 OK
+Content-Length: 815585330
+=== instances_val2017.json ===
+HTTP/1.1 200 OK
+Content-Length: 252907541
+=== speed test (download 8MB of val2017.zip) ===
+-rw-r--r-- 1 gx gx 544768 Dec 17 16:27 /tmp/coco_speed.bin

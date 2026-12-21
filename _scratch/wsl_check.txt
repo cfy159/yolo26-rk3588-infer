@@ -1,0 +1,8 @@
+Ubuntu 24.04.1 LTS
+user=gx
+Python 3.12.3
+bash: line 1: pip3: command not found
+nproc=16
+               total        used        free      shared  buff/cache   available
+Mem:              15           0          13           0           1          14
+/dev/sde       1007G  163G  794G  18% /

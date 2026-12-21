@@ -1,0 +1,18 @@
+剪枝后 ONNX 已存: /home/gx/yolo26_prune/yolo26s_pruned_rr50.onnx
+被剪层数: 57
+通道掩码 -> /home/gx/yolo26_prune/masks_rr50.json (339 个张量)
+权重映射: 成功 102/102 (无 BN 裸卷积 6 层)
+折叠验证: 层数=96/102 (带bias输入 96) 最大相对残差=4.64e-04 (应 <1e-3)
+s vs γ/σ 最大偏差: /model.0/conv/Conv ch4 |Δ|=6.04e+01 (该通道 ||W_t||=3.385e+00; 权重近零通道的拟合噪声属预期)
+BN 重校准完成: 96/96 层; 超出 r 限[0.25,4.0]保持原折叠的通道: 1958
+  重校准偏差最大层: /model.23/cv3.2/cv3.2.0/cv3.2.0.0/conv/Conv r_dev=37.45
+  重校准偏差最大层: /model.23/cv3.2/cv3.2.1/cv3.2.1.0/conv/Conv r_dev=16.00
+  重校准偏差最大层: /model.23/cv3.1/cv3.1.1/cv3.1.1.0/conv/Conv r_dev=14.08
+  重校准偏差最大层: /model.23/cv2.1/cv2.1.1/conv/Conv r_dev=13.68
+  重校准偏差最大层: /model.23/cv3.0/cv3.0.1/cv3.0.1.0/conv/Conv r_dev=13.19
+
+验证集 70 张: output0 cosine mean=0.066123 min=0.004829
+  每图最高分类分数 mean: 原模型=0.4043, 剪枝模型=1.0000
+  anchor 最高分类分数相关系数 mean=0.0301 min=-0.0182
+  conf=0.25: 检测数 原 mean=1.01 剪枝 mean=296.79; IoU>=0.5 匹配率=0/71=0.0%
+  conf=0.1: 检测数 原 mean=2.60 剪枝 mean=296.79; IoU>=0.5 匹配率=0/182=0.0%

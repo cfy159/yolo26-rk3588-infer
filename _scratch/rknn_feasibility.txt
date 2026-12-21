@@ -1,0 +1,22 @@
+step1: 加载图像 /home/gx/yolo26_prune/bus.jpg
+step2: rknn config + load_onnx
+  config ret = 0
+  load_onnx ret = 0
+step3: build FP16 (do_quantization=False) ...
+  build ret = 0 (5.8s)
+step4: export_rknn
+  export ret = 0
+step5: init_runtime (模拟器) + 推理
+  init_runtime ret = 0
+  inference ok (0.9s)
+  out: (1, 84, 8400) float32 min=0.0000 max=671.0000
+step6: ONNX Runtime 对比
+  onnxruntime ok (0.1s) (1, 84, 8400) float32
+step7: 数值对比 (rknn模拟器 vs onnxruntime)
+  rknn shape: (1, 84, 8400) onnx shape: (1, 84, 8400)
+  max_abs_diff=7.764282 mean_abs_diff=0.005603
+  cosine=0.999999
+  cls scores: rknn max=0.9258 onnx max=0.9257  corr=0.999996
+  box channels: max|diff|=7.7643 (box scale=640px)
+FEASIBILITY: OK
+total 7.9s

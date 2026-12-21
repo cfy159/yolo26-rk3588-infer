@@ -1,0 +1,13 @@
+{
+  "mode": "sim",
+  "n_images": 1,
+  "conf": 0.25,
+  "match_iou": 0.5,
+  "per_engine": {
+    "int8": {
+      "dets_mean": 0.0,
+      "max_score_mean": 0.2108
+    }
+  },
+  "pairs": {}
+}

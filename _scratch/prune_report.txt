@@ -1,0 +1,4 @@
+剪枝后 ONNX 已存: /home/gx/yolo26_prune/yolo26s_pruned.onnx
+被剪层数: 57
+通道掩码 -> /home/gx/yolo26_prune/masks.json (339 个张量)
+surgery-only 模式: 跳过重校准与验证

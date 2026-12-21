@@ -1,0 +1,46 @@
+{
+  "mode": "sim",
+  "n_images": 70,
+  "conf": 0.25,
+  "match_iou": 0.5,
+  "per_engine": {
+    "onnx": {
+      "dets_mean": 1.2,
+      "max_score_mean": 0.3477
+    },
+    "fp16": {
+      "dets_mean": 1.2,
+      "max_score_mean": 0.3476
+    },
+    "int8": {
+      "dets_mean": 1.371,
+      "max_score_mean": 0.3555
+    }
+  },
+  "pairs": {
+    "onnx_vs_fp16": {
+      "ref_dets_total": 84,
+      "matched": 84,
+      "match_rate_pct": 100.0,
+      "mean_iou_matched": 0.9972,
+      "cand_dets_mean": 1.2,
+      "ref_dets_mean": 1.2
+    },
+    "onnx_vs_int8": {
+      "ref_dets_total": 96,
+      "matched": 42,
+      "match_rate_pct": 43.8,
+      "mean_iou_matched": 0.9166,
+      "cand_dets_mean": 1.2,
+      "ref_dets_mean": 1.37
+    },
+    "fp16_vs_int8": {
+      "ref_dets_total": 96,
+      "matched": 42,
+      "match_rate_pct": 43.8,
+      "mean_iou_matched": 0.9169,
+      "cand_dets_mean": 1.2,
+      "ref_dets_mean": 1.37
+    }
+  }
+}

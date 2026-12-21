@@ -1,0 +1,535 @@
+
+======================================================================
+ONNX 模型概览 (yolo26s.onnx)
+======================================================================
+ir_version: 9
+opset: [('', 19)]
+producer: pytorch 2.4.1
+doc_string: 
+
+-- inputs --
+  images ([1, 3, 640, 640], 1)
+-- outputs --
+  output0 ([1, 84, 8400], 1)
+
+-- 节点类型统计 --
+  Conv                   102
+  Mul                    90
+  Sigmoid                88
+  Concat                 23
+  Add                    22
+  Reshape                12
+  Split                  11
+  Transpose              4
+  MatMul                 4
+  MaxPool                3
+  Softmax                2
+  Resize                 2
+  Slice                  2
+  Sub                    2
+  Div                    1
+  total nodes: 368
+
+-- 大 initializer (任一维>512) --
+  model.9.cv2.conv.weight                  [512, 1024, 1, 1]
+  model.8.cv2.conv.weight                  [512, 768, 1, 1]
+  model.22.cv1.conv.weight                 [512, 768, 1, 1]
+  model.22.cv2.conv.weight                 [512, 768, 1, 1]
+  model.13.cv1.conv.weight                 [256, 768, 1, 1]
+  /model.23/Constant_12_output_0           [1, 2, 8400]
+  /model.23/Constant_13_output_0           [1, 2, 8400]
+  /model.23/Constant_15_output_0           [1, 8400]
+
+======================================================================
+ONNX 输入端前 12 个节点（检查是否内置 /255 归一化）
+======================================================================
+  Conv               in=['images', 'model.0.conv.weight', 'model.0.conv.bias'] out=['/model.0/conv/Conv_output_0'] attrs={'dilations': [1, 1], 'group': 1, 'kernel_shape': [3, 3], 'pads': [1, 1, 1, 1], 'strides': [2, 2]}
+  Sigmoid            in=['/model.0/conv/Conv_output_0'] out=['/model.0/act/Sigmoid_output_0'] attrs={}
+  Mul                in=['/model.0/conv/Conv_output_0', '/model.0/act/Sigmoid_output_0'] out=['/model.0/act/Mul_output_0'] attrs={}
+  Conv               in=['/model.0/act/Mul_output_0', 'model.1.conv.weight', 'model.1.conv.bias'] out=['/model.1/conv/Conv_output_0'] attrs={'dilations': [1, 1], 'group': 1, 'kernel_shape': [3, 3], 'pads': [1, 1, 1, 1], 'strides': [2, 2]}
+  Sigmoid            in=['/model.1/conv/Conv_output_0'] out=['/model.1/act/Sigmoid_output_0'] attrs={}
+  Mul                in=['/model.1/conv/Conv_output_0', '/model.1/act/Sigmoid_output_0'] out=['/model.1/act/Mul_output_0'] attrs={}
+  Conv               in=['/model.1/act/Mul_output_0', 'model.2.cv1.conv.weight', 'model.2.cv1.conv.bias'] out=['/model.2/cv1/conv/Conv_output_0'] attrs={'dilations': [1, 1], 'group': 1, 'kernel_shape': [1, 1], 'pads': [0, 0, 0, 0], 'strides': [1, 1]}
+  Sigmoid            in=['/model.2/cv1/conv/Conv_output_0'] out=['/model.2/cv1/act/Sigmoid_output_0'] attrs={}
+  Mul                in=['/model.2/cv1/conv/Conv_output_0', '/model.2/cv1/act/Sigmoid_output_0'] out=['/model.2/cv1/act/Mul_output_0'] attrs={}
+  Split              in=['/model.2/cv1/act/Mul_output_0', 'onnx::Split_214'] out=['/model.2/Split_output_0', '/model.2/Split_output_1'] attrs={'axis': 1}
+  Conv               in=['/model.2/Split_output_1', 'model.2.m.0.cv1.conv.weight', 'model.2.m.0.cv1.conv.bias'] out=['/model.2/m.0/cv1/conv/Conv_output_0'] attrs={'dilations': [1, 1], 'group': 1, 'kernel_shape': [3, 3], 'pads': [1, 1, 1, 1], 'strides': [1, 1]}
+  Sigmoid            in=['/model.2/m.0/cv1/conv/Conv_output_0'] out=['/model.2/m.0/cv1/act/Sigmoid_output_0'] attrs={}
+
+======================================================================
+所有 Conv / BatchNormalization 节点
+======================================================================
+  conv#001 node=/model.0/conv/Conv                   w=[32, 3, 3, 3]      b=[32]       k=[3, 3] s=[2, 2] p=[1, 1, 1, 1] g=1 in=images out=/model.0/conv/Conv_output_0
+  conv#002 node=/model.1/conv/Conv                   w=[64, 32, 3, 3]     b=[64]       k=[3, 3] s=[2, 2] p=[1, 1, 1, 1] g=1 in=/model.0/act/Mul_output_0 out=/model.1/conv/Conv_output_0
+  conv#003 node=/model.2/cv1/conv/Conv               w=[64, 64, 1, 1]     b=[64]       k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.1/act/Mul_output_0 out=/model.2/cv1/conv/Conv_output_0
+  conv#004 node=/model.2/m.0/cv1/conv/Conv           w=[16, 32, 3, 3]     b=[16]       k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.2/Split_output_1 out=/model.2/m.0/cv1/conv/Conv_output_0
+  conv#005 node=/model.2/m.0/cv2/conv/Conv           w=[32, 16, 3, 3]     b=[32]       k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.2/m.0/cv1/act/Mul_output_0 out=/model.2/m.0/cv2/conv/Conv_output_0
+  conv#006 node=/model.2/cv2/conv/Conv               w=[128, 96, 1, 1]    b=[128]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.2/Concat_output_0 out=/model.2/cv2/conv/Conv_output_0
+  conv#007 node=/model.3/conv/Conv                   w=[128, 128, 3, 3]   b=[128]      k=[3, 3] s=[2, 2] p=[1, 1, 1, 1] g=1 in=/model.2/cv2/act/Mul_output_0 out=/model.3/conv/Conv_output_0
+  conv#008 node=/model.4/cv1/conv/Conv               w=[128, 128, 1, 1]   b=[128]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.3/act/Mul_output_0 out=/model.4/cv1/conv/Conv_output_0
+  conv#009 node=/model.4/m.0/cv1/conv/Conv           w=[32, 64, 3, 3]     b=[32]       k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.4/Split_output_1 out=/model.4/m.0/cv1/conv/Conv_output_0
+  conv#010 node=/model.4/m.0/cv2/conv/Conv           w=[64, 32, 3, 3]     b=[64]       k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.4/m.0/cv1/act/Mul_output_0 out=/model.4/m.0/cv2/conv/Conv_output_0
+  conv#011 node=/model.4/cv2/conv/Conv               w=[256, 192, 1, 1]   b=[256]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.4/Concat_output_0 out=/model.4/cv2/conv/Conv_output_0
+  conv#012 node=/model.5/conv/Conv                   w=[256, 256, 3, 3]   b=[256]      k=[3, 3] s=[2, 2] p=[1, 1, 1, 1] g=1 in=/model.4/cv2/act/Mul_output_0 out=/model.5/conv/Conv_output_0
+  conv#013 node=/model.6/cv1/conv/Conv               w=[256, 256, 1, 1]   b=[256]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.5/act/Mul_output_0 out=/model.6/cv1/conv/Conv_output_0
+  conv#014 node=/model.6/m.0/cv1/conv/Conv           w=[64, 128, 1, 1]    b=[64]       k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.6/Split_output_1 out=/model.6/m.0/cv1/conv/Conv_output_0
+  conv#015 node=/model.6/m.0/cv2/conv/Conv           w=[64, 128, 1, 1]    b=[64]       k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.6/Split_output_1 out=/model.6/m.0/cv2/conv/Conv_output_0
+  conv#016 node=/model.6/m.0/m/m.0/cv1/conv/Conv     w=[64, 64, 3, 3]     b=[64]       k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.6/m.0/cv1/act/Mul_output_0 out=/model.6/m.0/m/m.0/cv1/conv/Conv_output_0
+  conv#017 node=/model.6/m.0/m/m.0/cv2/conv/Conv     w=[64, 64, 3, 3]     b=[64]       k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.6/m.0/m/m.0/cv1/act/Mul_output_0 out=/model.6/m.0/m/m.0/cv2/conv/Conv_output_0
+  conv#018 node=/model.6/m.0/m/m.1/cv1/conv/Conv     w=[64, 64, 3, 3]     b=[64]       k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.6/m.0/m/m.0/Add_output_0 out=/model.6/m.0/m/m.1/cv1/conv/Conv_output_0
+  conv#019 node=/model.6/m.0/m/m.1/cv2/conv/Conv     w=[64, 64, 3, 3]     b=[64]       k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.6/m.0/m/m.1/cv1/act/Mul_output_0 out=/model.6/m.0/m/m.1/cv2/conv/Conv_output_0
+  conv#020 node=/model.6/m.0/cv3/conv/Conv           w=[128, 128, 1, 1]   b=[128]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.6/m.0/Concat_output_0 out=/model.6/m.0/cv3/conv/Conv_output_0
+  conv#021 node=/model.6/cv2/conv/Conv               w=[256, 384, 1, 1]   b=[256]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.6/Concat_output_0 out=/model.6/cv2/conv/Conv_output_0
+  conv#022 node=/model.7/conv/Conv                   w=[512, 256, 3, 3]   b=[512]      k=[3, 3] s=[2, 2] p=[1, 1, 1, 1] g=1 in=/model.6/cv2/act/Mul_output_0 out=/model.7/conv/Conv_output_0
+  conv#023 node=/model.8/cv1/conv/Conv               w=[512, 512, 1, 1]   b=[512]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.7/act/Mul_output_0 out=/model.8/cv1/conv/Conv_output_0
+  conv#024 node=/model.8/m.0/cv1/conv/Conv           w=[128, 256, 1, 1]   b=[128]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.8/Split_output_1 out=/model.8/m.0/cv1/conv/Conv_output_0
+  conv#025 node=/model.8/m.0/cv2/conv/Conv           w=[128, 256, 1, 1]   b=[128]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.8/Split_output_1 out=/model.8/m.0/cv2/conv/Conv_output_0
+  conv#026 node=/model.8/m.0/m/m.0/cv1/conv/Conv     w=[128, 128, 3, 3]   b=[128]      k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.8/m.0/cv1/act/Mul_output_0 out=/model.8/m.0/m/m.0/cv1/conv/Conv_output_0
+  conv#027 node=/model.8/m.0/m/m.0/cv2/conv/Conv     w=[128, 128, 3, 3]   b=[128]      k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.8/m.0/m/m.0/cv1/act/Mul_output_0 out=/model.8/m.0/m/m.0/cv2/conv/Conv_output_0
+  conv#028 node=/model.8/m.0/m/m.1/cv1/conv/Conv     w=[128, 128, 3, 3]   b=[128]      k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.8/m.0/m/m.0/Add_output_0 out=/model.8/m.0/m/m.1/cv1/conv/Conv_output_0
+  conv#029 node=/model.8/m.0/m/m.1/cv2/conv/Conv     w=[128, 128, 3, 3]   b=[128]      k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.8/m.0/m/m.1/cv1/act/Mul_output_0 out=/model.8/m.0/m/m.1/cv2/conv/Conv_output_0
+  conv#030 node=/model.8/m.0/cv3/conv/Conv           w=[256, 256, 1, 1]   b=[256]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.8/m.0/Concat_output_0 out=/model.8/m.0/cv3/conv/Conv_output_0
+  conv#031 node=/model.8/cv2/conv/Conv               w=[512, 768, 1, 1]   b=[512]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.8/Concat_output_0 out=/model.8/cv2/conv/Conv_output_0
+  conv#032 node=/model.9/cv1/conv/Conv               w=[256, 512, 1, 1]   b=[256]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.8/cv2/act/Mul_output_0 out=/model.9/cv1/conv/Conv_output_0
+  conv#033 node=/model.9/cv2/conv/Conv               w=[512, 1024, 1, 1]  b=[512]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.9/Concat_output_0 out=/model.9/cv2/conv/Conv_output_0
+  conv#034 node=/model.10/cv1/conv/Conv              w=[512, 512, 1, 1]   b=[512]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.9/Add_output_0 out=/model.10/cv1/conv/Conv_output_0
+  conv#035 node=/model.10/m/m.0/attn/qkv/conv/Conv   w=[512, 256, 1, 1]   b=[512]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.10/Split_output_1 out=/model.10/m/m.0/attn/qkv/conv/Conv_output_0
+  conv#036 node=/model.10/m/m.0/attn/pe/conv/Conv    w=[256, 1, 3, 3]     b=[256]      k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.10/m/m.0/attn/Reshape_2_output_0 out=/model.10/m/m.0/attn/pe/conv/Conv_output_0
+  conv#037 node=/model.10/m/m.0/attn/proj/conv/Conv  w=[256, 256, 1, 1]   b=[256]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.10/m/m.0/attn/Add_output_0 out=/model.10/m/m.0/attn/proj/conv/Conv_output_0
+  conv#038 node=/model.10/m/m.0/ffn/ffn.0/conv/Conv  w=[512, 256, 1, 1]   b=[512]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.10/m/m.0/Add_output_0 out=/model.10/m/m.0/ffn/ffn.0/conv/Conv_output_0
+  conv#039 node=/model.10/m/m.0/ffn/ffn.1/conv/Conv  w=[256, 512, 1, 1]   b=[256]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.10/m/m.0/ffn/ffn.0/act/Mul_output_0 out=/model.10/m/m.0/ffn/ffn.1/conv/Conv_output_0
+  conv#040 node=/model.10/cv2/conv/Conv              w=[512, 512, 1, 1]   b=[512]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.10/Concat_output_0 out=/model.10/cv2/conv/Conv_output_0
+  conv#041 node=/model.13/cv1/conv/Conv              w=[256, 768, 1, 1]   b=[256]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.12/Concat_output_0 out=/model.13/cv1/conv/Conv_output_0
+  conv#042 node=/model.13/m.0/cv1/conv/Conv          w=[64, 128, 1, 1]    b=[64]       k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.13/Split_output_1 out=/model.13/m.0/cv1/conv/Conv_output_0
+  conv#043 node=/model.13/m.0/cv2/conv/Conv          w=[64, 128, 1, 1]    b=[64]       k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.13/Split_output_1 out=/model.13/m.0/cv2/conv/Conv_output_0
+  conv#044 node=/model.13/m.0/m/m.0/cv1/conv/Conv    w=[64, 64, 3, 3]     b=[64]       k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.13/m.0/cv1/act/Mul_output_0 out=/model.13/m.0/m/m.0/cv1/conv/Conv_output_0
+  conv#045 node=/model.13/m.0/m/m.0/cv2/conv/Conv    w=[64, 64, 3, 3]     b=[64]       k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.13/m.0/m/m.0/cv1/act/Mul_output_0 out=/model.13/m.0/m/m.0/cv2/conv/Conv_output_0
+  conv#046 node=/model.13/m.0/m/m.1/cv1/conv/Conv    w=[64, 64, 3, 3]     b=[64]       k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.13/m.0/m/m.0/Add_output_0 out=/model.13/m.0/m/m.1/cv1/conv/Conv_output_0
+  conv#047 node=/model.13/m.0/m/m.1/cv2/conv/Conv    w=[64, 64, 3, 3]     b=[64]       k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.13/m.0/m/m.1/cv1/act/Mul_output_0 out=/model.13/m.0/m/m.1/cv2/conv/Conv_output_0
+  conv#048 node=/model.13/m.0/cv3/conv/Conv          w=[128, 128, 1, 1]   b=[128]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.13/m.0/Concat_output_0 out=/model.13/m.0/cv3/conv/Conv_output_0
+  conv#049 node=/model.13/cv2/conv/Conv              w=[256, 384, 1, 1]   b=[256]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.13/Concat_output_0 out=/model.13/cv2/conv/Conv_output_0
+  conv#050 node=/model.16/cv1/conv/Conv              w=[128, 512, 1, 1]   b=[128]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.15/Concat_output_0 out=/model.16/cv1/conv/Conv_output_0
+  conv#051 node=/model.16/m.0/cv1/conv/Conv          w=[32, 64, 1, 1]     b=[32]       k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.16/Split_output_1 out=/model.16/m.0/cv1/conv/Conv_output_0
+  conv#052 node=/model.16/m.0/cv2/conv/Conv          w=[32, 64, 1, 1]     b=[32]       k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.16/Split_output_1 out=/model.16/m.0/cv2/conv/Conv_output_0
+  conv#053 node=/model.16/m.0/m/m.0/cv1/conv/Conv    w=[32, 32, 3, 3]     b=[32]       k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.16/m.0/cv1/act/Mul_output_0 out=/model.16/m.0/m/m.0/cv1/conv/Conv_output_0
+  conv#054 node=/model.16/m.0/m/m.0/cv2/conv/Conv    w=[32, 32, 3, 3]     b=[32]       k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.16/m.0/m/m.0/cv1/act/Mul_output_0 out=/model.16/m.0/m/m.0/cv2/conv/Conv_output_0
+  conv#055 node=/model.16/m.0/m/m.1/cv1/conv/Conv    w=[32, 32, 3, 3]     b=[32]       k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.16/m.0/m/m.0/Add_output_0 out=/model.16/m.0/m/m.1/cv1/conv/Conv_output_0
+  conv#056 node=/model.16/m.0/m/m.1/cv2/conv/Conv    w=[32, 32, 3, 3]     b=[32]       k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.16/m.0/m/m.1/cv1/act/Mul_output_0 out=/model.16/m.0/m/m.1/cv2/conv/Conv_output_0
+  conv#057 node=/model.16/m.0/cv3/conv/Conv          w=[64, 64, 1, 1]     b=[64]       k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.16/m.0/Concat_output_0 out=/model.16/m.0/cv3/conv/Conv_output_0
+  conv#058 node=/model.16/cv2/conv/Conv              w=[128, 192, 1, 1]   b=[128]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.16/Concat_output_0 out=/model.16/cv2/conv/Conv_output_0
+  conv#059 node=/model.17/conv/Conv                  w=[128, 128, 3, 3]   b=[128]      k=[3, 3] s=[2, 2] p=[1, 1, 1, 1] g=1 in=/model.16/cv2/act/Mul_output_0 out=/model.17/conv/Conv_output_0
+  conv#060 node=/model.23/cv2.0/cv2.0.0/conv/Conv    w=[32, 128, 3, 3]    b=[32]       k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.16/cv2/act/Mul_output_0 out=/model.23/cv2.0/cv2.0.0/conv/Conv_output_0
+  conv#061 node=/model.23/cv3.0/cv3.0.0/cv3.0.0.0/co w=[128, 1, 3, 3]     b=[128]      k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.16/cv2/act/Mul_output_0 out=/model.23/cv3.0/cv3.0.0/cv3.0.0.0/conv/Conv_output_0
+  conv#062 node=/model.23/cv2.0/cv2.0.1/conv/Conv    w=[32, 32, 3, 3]     b=[32]       k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.23/cv2.0/cv2.0.0/act/Mul_output_0 out=/model.23/cv2.0/cv2.0.1/conv/Conv_output_0
+  conv#063 node=/model.23/cv3.0/cv3.0.0/cv3.0.0.1/co w=[128, 128, 1, 1]   b=[128]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.23/cv3.0/cv3.0.0/cv3.0.0.0/act/Mul_output_0 out=/model.23/cv3.0/cv3.0.0/cv3.0.0.1/conv/Conv_output_0
+  conv#064 node=/model.19/cv1/conv/Conv              w=[256, 384, 1, 1]   b=[256]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.18/Concat_output_0 out=/model.19/cv1/conv/Conv_output_0
+  conv#065 node=/model.23/cv2.0/cv2.0.2/Conv         w=[4, 32, 1, 1]      b=[4]        k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.23/cv2.0/cv2.0.1/act/Mul_output_0 out=/model.23/cv2.0/cv2.0.2/Conv_output_0
+  conv#066 node=/model.23/cv3.0/cv3.0.1/cv3.0.1.0/co w=[128, 1, 3, 3]     b=[128]      k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.23/cv3.0/cv3.0.0/cv3.0.0.1/act/Mul_output_0 out=/model.23/cv3.0/cv3.0.1/cv3.0.1.0/conv/Conv_output_0
+  conv#067 node=/model.19/m.0/cv1/conv/Conv          w=[64, 128, 1, 1]    b=[64]       k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.19/Split_output_1 out=/model.19/m.0/cv1/conv/Conv_output_0
+  conv#068 node=/model.19/m.0/cv2/conv/Conv          w=[64, 128, 1, 1]    b=[64]       k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.19/Split_output_1 out=/model.19/m.0/cv2/conv/Conv_output_0
+  conv#069 node=/model.23/cv3.0/cv3.0.1/cv3.0.1.1/co w=[128, 128, 1, 1]   b=[128]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.23/cv3.0/cv3.0.1/cv3.0.1.0/act/Mul_output_0 out=/model.23/cv3.0/cv3.0.1/cv3.0.1.1/conv/Conv_output_0
+  conv#070 node=/model.19/m.0/m/m.0/cv1/conv/Conv    w=[64, 64, 3, 3]     b=[64]       k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.19/m.0/cv1/act/Mul_output_0 out=/model.19/m.0/m/m.0/cv1/conv/Conv_output_0
+  conv#071 node=/model.23/cv3.0/cv3.0.2/Conv         w=[80, 128, 1, 1]    b=[80]       k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.23/cv3.0/cv3.0.1/cv3.0.1.1/act/Mul_output_0 out=/model.23/cv3.0/cv3.0.2/Conv_output_0
+  conv#072 node=/model.19/m.0/m/m.0/cv2/conv/Conv    w=[64, 64, 3, 3]     b=[64]       k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.19/m.0/m/m.0/cv1/act/Mul_output_0 out=/model.19/m.0/m/m.0/cv2/conv/Conv_output_0
+  conv#073 node=/model.19/m.0/m/m.1/cv1/conv/Conv    w=[64, 64, 3, 3]     b=[64]       k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.19/m.0/m/m.0/Add_output_0 out=/model.19/m.0/m/m.1/cv1/conv/Conv_output_0
+  conv#074 node=/model.19/m.0/m/m.1/cv2/conv/Conv    w=[64, 64, 3, 3]     b=[64]       k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.19/m.0/m/m.1/cv1/act/Mul_output_0 out=/model.19/m.0/m/m.1/cv2/conv/Conv_output_0
+  conv#075 node=/model.19/m.0/cv3/conv/Conv          w=[128, 128, 1, 1]   b=[128]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.19/m.0/Concat_output_0 out=/model.19/m.0/cv3/conv/Conv_output_0
+  conv#076 node=/model.19/cv2/conv/Conv              w=[256, 384, 1, 1]   b=[256]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.19/Concat_output_0 out=/model.19/cv2/conv/Conv_output_0
+  conv#077 node=/model.20/conv/Conv                  w=[256, 256, 3, 3]   b=[256]      k=[3, 3] s=[2, 2] p=[1, 1, 1, 1] g=1 in=/model.19/cv2/act/Mul_output_0 out=/model.20/conv/Conv_output_0
+  conv#078 node=/model.23/cv2.1/cv2.1.0/conv/Conv    w=[32, 256, 3, 3]    b=[32]       k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.19/cv2/act/Mul_output_0 out=/model.23/cv2.1/cv2.1.0/conv/Conv_output_0
+  conv#079 node=/model.23/cv3.1/cv3.1.0/cv3.1.0.0/co w=[256, 1, 3, 3]     b=[256]      k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.19/cv2/act/Mul_output_0 out=/model.23/cv3.1/cv3.1.0/cv3.1.0.0/conv/Conv_output_0
+  conv#080 node=/model.23/cv2.1/cv2.1.1/conv/Conv    w=[32, 32, 3, 3]     b=[32]       k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.23/cv2.1/cv2.1.0/act/Mul_output_0 out=/model.23/cv2.1/cv2.1.1/conv/Conv_output_0
+  conv#081 node=/model.23/cv3.1/cv3.1.0/cv3.1.0.1/co w=[128, 256, 1, 1]   b=[128]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.23/cv3.1/cv3.1.0/cv3.1.0.0/act/Mul_output_0 out=/model.23/cv3.1/cv3.1.0/cv3.1.0.1/conv/Conv_output_0
+  conv#082 node=/model.22/cv1/conv/Conv              w=[512, 768, 1, 1]   b=[512]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.21/Concat_output_0 out=/model.22/cv1/conv/Conv_output_0
+  conv#083 node=/model.23/cv2.1/cv2.1.2/Conv         w=[4, 32, 1, 1]      b=[4]        k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.23/cv2.1/cv2.1.1/act/Mul_output_0 out=/model.23/cv2.1/cv2.1.2/Conv_output_0
+  conv#084 node=/model.23/cv3.1/cv3.1.1/cv3.1.1.0/co w=[128, 1, 3, 3]     b=[128]      k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.23/cv3.1/cv3.1.0/cv3.1.0.1/act/Mul_output_0 out=/model.23/cv3.1/cv3.1.1/cv3.1.1.0/conv/Conv_output_0
+  conv#085 node=/model.22/m.0/m.0.0/cv1/conv/Conv    w=[128, 256, 3, 3]   b=[128]      k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.22/Split_output_1 out=/model.22/m.0/m.0.0/cv1/conv/Conv_output_0
+  conv#086 node=/model.23/cv3.1/cv3.1.1/cv3.1.1.1/co w=[128, 128, 1, 1]   b=[128]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.23/cv3.1/cv3.1.1/cv3.1.1.0/act/Mul_output_0 out=/model.23/cv3.1/cv3.1.1/cv3.1.1.1/conv/Conv_output_0
+  conv#087 node=/model.22/m.0/m.0.0/cv2/conv/Conv    w=[256, 128, 3, 3]   b=[256]      k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.22/m.0/m.0.0/cv1/act/Mul_output_0 out=/model.22/m.0/m.0.0/cv2/conv/Conv_output_0
+  conv#088 node=/model.23/cv3.1/cv3.1.2/Conv         w=[80, 128, 1, 1]    b=[80]       k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.23/cv3.1/cv3.1.1/cv3.1.1.1/act/Mul_output_0 out=/model.23/cv3.1/cv3.1.2/Conv_output_0
+  conv#089 node=/model.22/m.0/m.0.1/attn/qkv/conv/Co w=[512, 256, 1, 1]   b=[512]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.22/m.0/m.0.0/Add_output_0 out=/model.22/m.0/m.0.1/attn/qkv/conv/Conv_output_0
+  conv#090 node=/model.22/m.0/m.0.1/attn/pe/conv/Con w=[256, 1, 3, 3]     b=[256]      k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.22/m.0/m.0.1/attn/Reshape_2_output_0 out=/model.22/m.0/m.0.1/attn/pe/conv/Conv_output_0
+  conv#091 node=/model.22/m.0/m.0.1/attn/proj/conv/C w=[256, 256, 1, 1]   b=[256]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.22/m.0/m.0.1/attn/Add_output_0 out=/model.22/m.0/m.0.1/attn/proj/conv/Conv_output_0
+  conv#092 node=/model.22/m.0/m.0.1/ffn/ffn.0/conv/C w=[512, 256, 1, 1]   b=[512]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.22/m.0/m.0.1/Add_output_0 out=/model.22/m.0/m.0.1/ffn/ffn.0/conv/Conv_output_0
+  conv#093 node=/model.22/m.0/m.0.1/ffn/ffn.1/conv/C w=[256, 512, 1, 1]   b=[256]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.22/m.0/m.0.1/ffn/ffn.0/act/Mul_output_0 out=/model.22/m.0/m.0.1/ffn/ffn.1/conv/Conv_output_0
+  conv#094 node=/model.22/cv2/conv/Conv              w=[512, 768, 1, 1]   b=[512]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.22/Concat_output_0 out=/model.22/cv2/conv/Conv_output_0
+  conv#095 node=/model.23/cv2.2/cv2.2.0/conv/Conv    w=[32, 512, 3, 3]    b=[32]       k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.22/cv2/act/Mul_output_0 out=/model.23/cv2.2/cv2.2.0/conv/Conv_output_0
+  conv#096 node=/model.23/cv3.2/cv3.2.0/cv3.2.0.0/co w=[512, 1, 3, 3]     b=[512]      k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.22/cv2/act/Mul_output_0 out=/model.23/cv3.2/cv3.2.0/cv3.2.0.0/conv/Conv_output_0
+  conv#097 node=/model.23/cv2.2/cv2.2.1/conv/Conv    w=[32, 32, 3, 3]     b=[32]       k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.23/cv2.2/cv2.2.0/act/Mul_output_0 out=/model.23/cv2.2/cv2.2.1/conv/Conv_output_0
+  conv#098 node=/model.23/cv3.2/cv3.2.0/cv3.2.0.1/co w=[128, 512, 1, 1]   b=[128]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.23/cv3.2/cv3.2.0/cv3.2.0.0/act/Mul_output_0 out=/model.23/cv3.2/cv3.2.0/cv3.2.0.1/conv/Conv_output_0
+  conv#099 node=/model.23/cv2.2/cv2.2.2/Conv         w=[4, 32, 1, 1]      b=[4]        k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.23/cv2.2/cv2.2.1/act/Mul_output_0 out=/model.23/cv2.2/cv2.2.2/Conv_output_0
+  conv#100 node=/model.23/cv3.2/cv3.2.1/cv3.2.1.0/co w=[128, 1, 3, 3]     b=[128]      k=[3, 3] s=[1, 1] p=[1, 1, 1, 1] g=1 in=/model.23/cv3.2/cv3.2.0/cv3.2.0.1/act/Mul_output_0 out=/model.23/cv3.2/cv3.2.1/cv3.2.1.0/conv/Conv_output_0
+  conv#101 node=/model.23/cv3.2/cv3.2.1/cv3.2.1.1/co w=[128, 128, 1, 1]   b=[128]      k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.23/cv3.2/cv3.2.1/cv3.2.1.0/act/Mul_output_0 out=/model.23/cv3.2/cv3.2.1/cv3.2.1.1/conv/Conv_output_0
+  conv#102 node=/model.23/cv3.2/cv3.2.2/Conv         w=[80, 128, 1, 1]    b=[80]       k=[1, 1] s=[1, 1] p=[0, 0, 0, 0] g=1 in=/model.23/cv3.2/cv3.2.1/cv3.2.1.1/act/Mul_output_0 out=/model.23/cv3.2/cv3.2.2/Conv_output_0
+
+======================================================================
+ONNX 最后 55 个节点（检测头区域）
+======================================================================
+  Reshape            name=/model.22/m.0/m.0.1/attn/Reshape_2       in=['/model.22/m.0/m.0.1/attn/Split_output_2', '/model.10/m/m.0/attn/Constant_3_output_0'] out=['/model.22/m.0/m.0.1/attn/Reshape_2_output_0'] attrs={'allowzero': 0}
+  Transpose          name=/model.22/m.0/m.0.1/attn/Transpose       in=['/model.22/m.0/m.0.1/attn/Mul_output_0'] out=['/model.22/m.0/m.0.1/attn/Transpose_output_0'] attrs={'perm': [0, 1, 3, 2]}
+  Conv               name=/model.22/m.0/m.0.1/attn/pe/conv/Conv    in=['/model.22/m.0/m.0.1/attn/Reshape_2_output_0', 'model.22.m.0.1.attn.pe.conv.weight', 'model.22.m.0.1.attn.pe.conv.bias'] out=['/model.22/m.0/m.0.1/attn/pe/conv/Conv_output_0'] attrs={'dilations': [1, 1], 'group': 256, 'kernel_shape': [3, 3], 'pads': [1, 1, 1, 1], 'strides': [1, 1]}
+  MatMul             name=/model.22/m.0/m.0.1/attn/MatMul          in=['/model.22/m.0/m.0.1/attn/Transpose_output_0', '/model.22/m.0/m.0.1/attn/Split_output_1'] out=['/model.22/m.0/m.0.1/attn/MatMul_output_0'] attrs=
+  Softmax            name=/model.22/m.0/m.0.1/attn/Softmax         in=['/model.22/m.0/m.0.1/attn/MatMul_output_0'] out=['/model.22/m.0/m.0.1/attn/Softmax_output_0'] attrs={'axis': -1}
+  Transpose          name=/model.22/m.0/m.0.1/attn/Transpose_1     in=['/model.22/m.0/m.0.1/attn/Softmax_output_0'] out=['/model.22/m.0/m.0.1/attn/Transpose_1_output_0'] attrs={'perm': [0, 1, 3, 2]}
+  MatMul             name=/model.22/m.0/m.0.1/attn/MatMul_1        in=['/model.22/m.0/m.0.1/attn/Split_output_2', '/model.22/m.0/m.0.1/attn/Transpose_1_output_0'] out=['/model.22/m.0/m.0.1/attn/MatMul_1_output_0'] attrs=
+  Reshape            name=/model.22/m.0/m.0.1/attn/Reshape_1       in=['/model.22/m.0/m.0.1/attn/MatMul_1_output_0', '/model.10/m/m.0/attn/Constant_3_output_0'] out=['/model.22/m.0/m.0.1/attn/Reshape_1_output_0'] attrs={'allowzero': 0}
+  Add                name=/model.22/m.0/m.0.1/attn/Add             in=['/model.22/m.0/m.0.1/attn/Reshape_1_output_0', '/model.22/m.0/m.0.1/attn/pe/conv/Conv_output_0'] out=['/model.22/m.0/m.0.1/attn/Add_output_0'] attrs=
+  Conv               name=/model.22/m.0/m.0.1/attn/proj/conv/Conv  in=['/model.22/m.0/m.0.1/attn/Add_output_0', 'model.22.m.0.1.attn.proj.conv.weight', 'model.22.m.0.1.attn.proj.conv.bias'] out=['/model.22/m.0/m.0.1/attn/proj/conv/Conv_output_0'] attrs={'dilations': [1, 1], 'group': 1, 'kernel_shape': [1, 1], 'pads': [0, 0, 0, 0], 'strides': [1, 1]}
+  Add                name=/model.22/m.0/m.0.1/Add                  in=['/model.22/m.0/m.0.0/Add_output_0', '/model.22/m.0/m.0.1/attn/proj/conv/Conv_output_0'] out=['/model.22/m.0/m.0.1/Add_output_0'] attrs=
+  Conv               name=/model.22/m.0/m.0.1/ffn/ffn.0/conv/Conv  in=['/model.22/m.0/m.0.1/Add_output_0', 'model.22.m.0.1.ffn.0.conv.weight', 'model.22.m.0.1.ffn.0.conv.bias'] out=['/model.22/m.0/m.0.1/ffn/ffn.0/conv/Conv_output_0'] attrs={'dilations': [1, 1], 'group': 1, 'kernel_shape': [1, 1], 'pads': [0, 0, 0, 0], 'strides': [1, 1]}
+  Sigmoid            name=/model.22/m.0/m.0.1/ffn/ffn.0/act/Sigmoi in=['/model.22/m.0/m.0.1/ffn/ffn.0/conv/Conv_output_0'] out=['/model.22/m.0/m.0.1/ffn/ffn.0/act/Sigmoid_output_0'] attrs=
+  Mul                name=/model.22/m.0/m.0.1/ffn/ffn.0/act/Mul    in=['/model.22/m.0/m.0.1/ffn/ffn.0/conv/Conv_output_0', '/model.22/m.0/m.0.1/ffn/ffn.0/act/Sigmoid_output_0'] out=['/model.22/m.0/m.0.1/ffn/ffn.0/act/Mul_output_0'] attrs=
+  Conv               name=/model.22/m.0/m.0.1/ffn/ffn.1/conv/Conv  in=['/model.22/m.0/m.0.1/ffn/ffn.0/act/Mul_output_0', 'model.22.m.0.1.ffn.1.conv.weight', 'model.22.m.0.1.ffn.1.conv.bias'] out=['/model.22/m.0/m.0.1/ffn/ffn.1/conv/Conv_output_0'] attrs={'dilations': [1, 1], 'group': 1, 'kernel_shape': [1, 1], 'pads': [0, 0, 0, 0], 'strides': [1, 1]}
+  Add                name=/model.22/m.0/m.0.1/Add_1                in=['/model.22/m.0/m.0.1/Add_output_0', '/model.22/m.0/m.0.1/ffn/ffn.1/conv/Conv_output_0'] out=['/model.22/m.0/m.0.1/Add_1_output_0'] attrs=
+  Concat             name=/model.22/Concat                         in=['/model.22/Split_output_0', '/model.22/Split_output_1', '/model.22/m.0/m.0.1/Add_1_output_0'] out=['/model.22/Concat_output_0'] attrs={'axis': 1}
+  Conv               name=/model.22/cv2/conv/Conv                  in=['/model.22/Concat_output_0', 'model.22.cv2.conv.weight', 'model.22.cv2.conv.bias'] out=['/model.22/cv2/conv/Conv_output_0'] attrs={'dilations': [1, 1], 'group': 1, 'kernel_shape': [1, 1], 'pads': [0, 0, 0, 0], 'strides': [1, 1]}
+  Sigmoid            name=/model.22/cv2/act/Sigmoid                in=['/model.22/cv2/conv/Conv_output_0'] out=['/model.22/cv2/act/Sigmoid_output_0'] attrs=
+  Mul                name=/model.22/cv2/act/Mul                    in=['/model.22/cv2/conv/Conv_output_0', '/model.22/cv2/act/Sigmoid_output_0'] out=['/model.22/cv2/act/Mul_output_0'] attrs=
+  Conv               name=/model.23/cv2.2/cv2.2.0/conv/Conv        in=['/model.22/cv2/act/Mul_output_0', 'model.23.cv2.2.0.conv.weight', 'model.23.cv2.2.0.conv.bias'] out=['/model.23/cv2.2/cv2.2.0/conv/Conv_output_0'] attrs={'dilations': [1, 1], 'group': 1, 'kernel_shape': [3, 3], 'pads': [1, 1, 1, 1], 'strides': [1, 1]}
+  Conv               name=/model.23/cv3.2/cv3.2.0/cv3.2.0.0/conv/C in=['/model.22/cv2/act/Mul_output_0', 'model.23.cv3.2.0.0.conv.weight', 'model.23.cv3.2.0.0.conv.bias'] out=['/model.23/cv3.2/cv3.2.0/cv3.2.0.0/conv/Conv_output_0'] attrs={'dilations': [1, 1], 'group': 512, 'kernel_shape': [3, 3], 'pads': [1, 1, 1, 1], 'strides': [1, 1]}
+  Sigmoid            name=/model.23/cv2.2/cv2.2.0/act/Sigmoid      in=['/model.23/cv2.2/cv2.2.0/conv/Conv_output_0'] out=['/model.23/cv2.2/cv2.2.0/act/Sigmoid_output_0'] attrs=
+  Sigmoid            name=/model.23/cv3.2/cv3.2.0/cv3.2.0.0/act/Si in=['/model.23/cv3.2/cv3.2.0/cv3.2.0.0/conv/Conv_output_0'] out=['/model.23/cv3.2/cv3.2.0/cv3.2.0.0/act/Sigmoid_output_0'] attrs=
+  Mul                name=/model.23/cv2.2/cv2.2.0/act/Mul          in=['/model.23/cv2.2/cv2.2.0/conv/Conv_output_0', '/model.23/cv2.2/cv2.2.0/act/Sigmoid_output_0'] out=['/model.23/cv2.2/cv2.2.0/act/Mul_output_0'] attrs=
+  Mul                name=/model.23/cv3.2/cv3.2.0/cv3.2.0.0/act/Mu in=['/model.23/cv3.2/cv3.2.0/cv3.2.0.0/conv/Conv_output_0', '/model.23/cv3.2/cv3.2.0/cv3.2.0.0/act/Sigmoid_output_0'] out=['/model.23/cv3.2/cv3.2.0/cv3.2.0.0/act/Mul_output_0'] attrs=
+  Conv               name=/model.23/cv2.2/cv2.2.1/conv/Conv        in=['/model.23/cv2.2/cv2.2.0/act/Mul_output_0', 'model.23.cv2.2.1.conv.weight', 'model.23.cv2.2.1.conv.bias'] out=['/model.23/cv2.2/cv2.2.1/conv/Conv_output_0'] attrs={'dilations': [1, 1], 'group': 1, 'kernel_shape': [3, 3], 'pads': [1, 1, 1, 1], 'strides': [1, 1]}
+  Conv               name=/model.23/cv3.2/cv3.2.0/cv3.2.0.1/conv/C in=['/model.23/cv3.2/cv3.2.0/cv3.2.0.0/act/Mul_output_0', 'model.23.cv3.2.0.1.conv.weight', 'model.23.cv3.2.0.1.conv.bias'] out=['/model.23/cv3.2/cv3.2.0/cv3.2.0.1/conv/Conv_output_0'] attrs={'dilations': [1, 1], 'group': 1, 'kernel_shape': [1, 1], 'pads': [0, 0, 0, 0], 'strides': [1, 1]}
+  Sigmoid            name=/model.23/cv2.2/cv2.2.1/act/Sigmoid      in=['/model.23/cv2.2/cv2.2.1/conv/Conv_output_0'] out=['/model.23/cv2.2/cv2.2.1/act/Sigmoid_output_0'] attrs=
+  Sigmoid            name=/model.23/cv3.2/cv3.2.0/cv3.2.0.1/act/Si in=['/model.23/cv3.2/cv3.2.0/cv3.2.0.1/conv/Conv_output_0'] out=['/model.23/cv3.2/cv3.2.0/cv3.2.0.1/act/Sigmoid_output_0'] attrs=
+  Mul                name=/model.23/cv2.2/cv2.2.1/act/Mul          in=['/model.23/cv2.2/cv2.2.1/conv/Conv_output_0', '/model.23/cv2.2/cv2.2.1/act/Sigmoid_output_0'] out=['/model.23/cv2.2/cv2.2.1/act/Mul_output_0'] attrs=
+  Mul                name=/model.23/cv3.2/cv3.2.0/cv3.2.0.1/act/Mu in=['/model.23/cv3.2/cv3.2.0/cv3.2.0.1/conv/Conv_output_0', '/model.23/cv3.2/cv3.2.0/cv3.2.0.1/act/Sigmoid_output_0'] out=['/model.23/cv3.2/cv3.2.0/cv3.2.0.1/act/Mul_output_0'] attrs=
+  Conv               name=/model.23/cv2.2/cv2.2.2/Conv             in=['/model.23/cv2.2/cv2.2.1/act/Mul_output_0', 'model.23.cv2.2.2.weight', 'model.23.cv2.2.2.bias'] out=['/model.23/cv2.2/cv2.2.2/Conv_output_0'] attrs={'dilations': [1, 1], 'group': 1, 'kernel_shape': [1, 1], 'pads': [0, 0, 0, 0], 'strides': [1, 1]}
+  Conv               name=/model.23/cv3.2/cv3.2.1/cv3.2.1.0/conv/C in=['/model.23/cv3.2/cv3.2.0/cv3.2.0.1/act/Mul_output_0', 'model.23.cv3.2.1.0.conv.weight', 'model.23.cv3.2.1.0.conv.bias'] out=['/model.23/cv3.2/cv3.2.1/cv3.2.1.0/conv/Conv_output_0'] attrs={'dilations': [1, 1], 'group': 128, 'kernel_shape': [3, 3], 'pads': [1, 1, 1, 1], 'strides': [1, 1]}
+  Reshape            name=/model.23/Reshape_2                      in=['/model.23/cv2.2/cv2.2.2/Conv_output_0', '/model.23/Constant_output_0'] out=['/model.23/Reshape_2_output_0'] attrs={'allowzero': 0}
+  Sigmoid            name=/model.23/cv3.2/cv3.2.1/cv3.2.1.0/act/Si in=['/model.23/cv3.2/cv3.2.1/cv3.2.1.0/conv/Conv_output_0'] out=['/model.23/cv3.2/cv3.2.1/cv3.2.1.0/act/Sigmoid_output_0'] attrs=
+  Concat             name=/model.23/Concat                         in=['/model.23/Reshape_output_0', '/model.23/Reshape_1_output_0', '/model.23/Reshape_2_output_0'] out=['/model.23/Concat_output_0'] attrs={'axis': -1}
+  Mul                name=/model.23/cv3.2/cv3.2.1/cv3.2.1.0/act/Mu in=['/model.23/cv3.2/cv3.2.1/cv3.2.1.0/conv/Conv_output_0', '/model.23/cv3.2/cv3.2.1/cv3.2.1.0/act/Sigmoid_output_0'] out=['/model.23/cv3.2/cv3.2.1/cv3.2.1.0/act/Mul_output_0'] attrs=
+  Conv               name=/model.23/cv3.2/cv3.2.1/cv3.2.1.1/conv/C in=['/model.23/cv3.2/cv3.2.1/cv3.2.1.0/act/Mul_output_0', 'model.23.cv3.2.1.1.conv.weight', 'model.23.cv3.2.1.1.conv.bias'] out=['/model.23/cv3.2/cv3.2.1/cv3.2.1.1/conv/Conv_output_0'] attrs={'dilations': [1, 1], 'group': 1, 'kernel_shape': [1, 1], 'pads': [0, 0, 0, 0], 'strides': [1, 1]}
+  Slice              name=/model.23/Slice                          in=['/model.23/Concat_output_0', '/model.23/Constant_7_output_0', '/model.23/Mul_output_0', '/model.23/Constant_6_output_0'] out=['/model.23/Slice_output_0'] attrs=
+  Slice              name=/model.23/Slice_1                        in=['/model.23/Concat_output_0', '/model.23/Mul_output_0', '/model.23/Mul_1_output_0', '/model.23/Constant_6_output_0'] out=['/model.23/Slice_1_output_0'] attrs=
+  Sigmoid            name=/model.23/cv3.2/cv3.2.1/cv3.2.1.1/act/Si in=['/model.23/cv3.2/cv3.2.1/cv3.2.1.1/conv/Conv_output_0'] out=['/model.23/cv3.2/cv3.2.1/cv3.2.1.1/act/Sigmoid_output_0'] attrs=
+  Sub                name=/model.23/Sub                            in=['/model.23/Constant_12_output_0', '/model.23/Slice_output_0'] out=['/model.23/Sub_output_0'] attrs=
+  Add                name=/model.23/Add_1                          in=['/model.23/Constant_13_output_0', '/model.23/Slice_1_output_0'] out=['/model.23/Add_1_output_0'] attrs=
+  Mul                name=/model.23/cv3.2/cv3.2.1/cv3.2.1.1/act/Mu in=['/model.23/cv3.2/cv3.2.1/cv3.2.1.1/conv/Conv_output_0', '/model.23/cv3.2/cv3.2.1/cv3.2.1.1/act/Sigmoid_output_0'] out=['/model.23/cv3.2/cv3.2.1/cv3.2.1.1/act/Mul_output_0'] attrs=
+  Add                name=/model.23/Add_2                          in=['/model.23/Sub_output_0', '/model.23/Add_1_output_0'] out=['/model.23/Add_2_output_0'] attrs=
+  Sub                name=/model.23/Sub_1                          in=['/model.23/Add_1_output_0', '/model.23/Sub_output_0'] out=['/model.23/Sub_1_output_0'] attrs=
+  Conv               name=/model.23/cv3.2/cv3.2.2/Conv             in=['/model.23/cv3.2/cv3.2.1/cv3.2.1.1/act/Mul_output_0', 'model.23.cv3.2.2.weight', 'model.23.cv3.2.2.bias'] out=['/model.23/cv3.2/cv3.2.2/Conv_output_0'] attrs={'dilations': [1, 1], 'group': 1, 'kernel_shape': [1, 1], 'pads': [0, 0, 0, 0], 'strides': [1, 1]}
+  Div                name=/model.23/Div_1                          in=['/model.23/Add_2_output_0', '/model.23/Constant_14_output_0'] out=['/model.23/Div_1_output_0'] attrs=
+  Reshape            name=/model.23/Reshape_5                      in=['/model.23/cv3.2/cv3.2.2/Conv_output_0', '/model.23/Constant_3_output_0'] out=['/model.23/Reshape_5_output_0'] attrs={'allowzero': 0}
+  Concat             name=/model.23/Concat_2                       in=['/model.23/Div_1_output_0', '/model.23/Sub_1_output_0'] out=['/model.23/Concat_2_output_0'] attrs={'axis': 1}
+  Concat             name=/model.23/Concat_1                       in=['/model.23/Reshape_3_output_0', '/model.23/Reshape_4_output_0', '/model.23/Reshape_5_output_0'] out=['/model.23/Concat_1_output_0'] attrs={'axis': -1}
+  Mul                name=/model.23/Mul_2                          in=['/model.23/Concat_2_output_0', '/model.23/Constant_15_output_0'] out=['/model.23/Mul_2_output_0'] attrs=
+  Sigmoid            name=/model.23/Sigmoid                        in=['/model.23/Concat_1_output_0'] out=['/model.23/Sigmoid_output_0'] attrs=
+  Concat             name=/model.23/Concat_3                       in=['/model.23/Mul_2_output_0', '/model.23/Sigmoid_output_0'] out=['output0'] attrs={'axis': 1}
+
+======================================================================
+Torch 模型 (yolo26s.pt) 结构
+======================================================================
+WARNING ⚠️ torchvision==0.19 is incompatible with torch==2.1.
+Run 'pip install torchvision==0.16' to fix torchvision or 'pip install -U torch torchvision' to update both.
+For a full compatibility table see https://github.com/pytorch/vision#installation
+task: detect | model type: DetectionModel
+
+-- model.yaml --
+{
+ "nc": 80,
+ "end2end": true,
+ "reg_max": 1,
+ "scales": {
+  "n": [
+   0.5,
+   0.25,
+   1024
+  ],
+  "s": [
+   0.5,
+   0.5,
+   1024
+  ],
+  "m": [
+   0.5,
+   1.0,
+   512
+  ],
+  "l": [
+   1.0,
+   1.0,
+   512
+  ],
+  "x": [
+   1.0,
+   1.5,
+   512
+  ]
+ },
+ "backbone": [
+  [
+   -1,
+   1,
+   "Conv",
+   [
+    64,
+    3,
+    2
+   ]
+  ],
+  [
+   -1,
+   1,
+   "Conv",
+   [
+    128,
+    3,
+    2
+   ]
+  ],
+  [
+   -1,
+   2,
+   "C3k2",
+   [
+    256,
+    false,
+    0.25
+   ]
+  ],
+  [
+   -1,
+   1,
+   "Conv",
+   [
+    256,
+    3,
+    2
+   ]
+  ],
+  [
+   -1,
+   2,
+   "C3k2",
+   [
+    512,
+    false,
+    0.25
+   ]
+  ],
+  [
+   -1,
+   1,
+   "Conv",
+   [
+    512,
+    3,
+    2
+   ]
+  ],
+  [
+   -1,
+   2,
+   "C3k2",
+   [
+    512,
+    true
+   ]
+  ],
+  [
+   -1,
+   1,
+   "Conv",
+   [
+    1024,
+    3,
+    2
+   ]
+  ],
+  [
+   -1,
+   2,
+   "C3k2",
+   [
+    1024,
+    true
+   ]
+  ],
+  [
+   -1,
+   1,
+   "SPPF",
+   [
+    1024,
+    5,
+    3,
+    true
+   ]
+  ],
+  [
+   -1,
+   2,
+   "C2PSA",
+   [
+    1024
+   ]
+  ]
+ ],
+ "head": [
+  [
+   -1,
+   1,
+   "nn.Upsample",
+   [
+    "None",
+    2,
+    "nearest"
+   ]
+  ],
+  [
+   [
+    -1,
+    6
+   ],
+   1,
+   "Concat",
+   [
+    1
+   ]
+  ],
+  [
+   -1,
+   2,
+   "C3k2",
+   [
+    512,
+    true
+   ]
+  ],
+  [
+   -1,
+   1,
+   "nn.Upsample",
+   [
+    "None",
+    2,
+    "nearest"
+   ]
+  ],
+  [
+   [
+    -1,
+    4
+   ],
+   1,
+   "Concat",
+   [
+    1
+   ]
+  ],
+  [
+   -1,
+   2,
+   "C3k2",
+   [
+    256,
+    true
+   ]
+  ],
+  [
+   -1,
+   1,
+   "Conv",
+   [
+    256,
+    3,
+    2
+   ]
+  ],
+  [
+   [
+    -1,
+    13
+   ],
+   1,
+   "Concat",
+   [
+    1
+   ]
+  ],
+  [
+   -1,
+   2,
+   "C3k2",
+   [
+    512,
+    true
+   ]
+  ],
+  [
+   -1,
+   1,
+   "Conv",
+   [
+    512,
+    3,
+    2
+   ]
+  ],
+  [
+   [
+    -1,
+    10
+   ],
+   1,
+   "Concat",
+   [
+    1
+   ]
+  ],
+  [
+   -1,
+   1,
+   "C3k2",
+   [
+    1024,
+    true,
+    0.5,
+    true
+   ]
+  ],
+  [
+   [
+    16,
+    19,
+    22
+   ],
+   1,
+   "Detect",
+   [
+    "nc"
+   ]
+  ]
+ ],
+ "scale": "s",
+ "yaml_file": "yolo26s.yaml",
+ "channels": 3
+}
+
+-- 模块树 (named_modules, 仅含参数模块) --
+  model.0.conv                                 Conv2d           in=    3 out=   32 params=     864 k=(3, 3) s=(2, 2) p=(1, 1) g=1 bias=False
+Torch 检查失败:
+Traceback (most recent call last):
+  File "inspect_model.py", line 111, in <module>
+    P(f"  {name:44s} {type(mod).__name__:16s} in={mod.in_channels:5d} out={mod.out_channels:5d} params={np_:8d} {extra}")
+  File "/home/gx/miniconda3/envs/rknn2.0.0/lib/python3.8/site-packages/torch/nn/modules/module.py", line 1695, in __getattr__
+    raise AttributeError(f"'{type(self).__name__}' object has no attribute '{name}'")
+AttributeError: 'BatchNorm2d' object has no attribute 'in_channels'
+
+
+======================================================================
+ultralytics / 环境版本
+======================================================================
+ultralytics: 8.4.210
+torch: 2.1.0+cu121 | cuda: True
+onnxruntime: 1.16.0
+numpy: 1.24.4
+rknn api ok
+
+REPORT WRITTEN: /mnt/d/Users/XueLi_G/Desktop/C_work/rk3588_修改/yolo26/_scratch/model_report.txt
+inspect exit=0
